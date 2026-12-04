@@ -23,7 +23,7 @@ jobs:
       - name: Ensure Gradle Wrapper exists
         run: |
           if [ ! -f ./gradlew ]; then
-            gradle wrapper --gradle-version 8.7
+            gradle wrapper --gradle-9.3.1-bin.zip
           fi
           chmod +x gradlew
 
