@@ -1,0 +1,97 @@
+{
+  "entities": {
+    "UserProfile": {
+      "title": "UserProfile",
+      "description": "Private authenticated user profile storing verified Google email, display info, and FCM push token.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "description": "Firebase Auth UID of the user." },
+        "email": { "type": "string", "description": "Verified Google account email address (PII, owner-only)." },
+        "displayName": { "type": "string", "description": "Display name shown in conversations." },
+        "initials": { "type": "string", "description": "1-2 character initials for editorial avatars." },
+        "fcmToken": { "type": "string", "description": "Optional Firebase Cloud Messaging device registration token." },
+        "notificationsEnabled": { "type": "boolean", "description": "Whether the user opted in to real-time chat notifications." },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Server timestamp set via FieldValue.serverTimestamp()." },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Server timestamp set via FieldValue.serverTimestamp()." }
+      },
+      "required": ["userId", "email", "displayName", "initials", "notificationsEnabled", "createdAt", "updatedAt"]
+    },
+    "EmailLookup": {
+      "title": "EmailLookup",
+      "description": "Privacy-preserving lookup document keyed by SHA-256 hash of normalized lowercase email for starting 1-on-1 chats without exposing user email lists.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "description": "Firebase Auth UID mapped to the hashed email." },
+        "displayName": { "type": "string", "description": "Public display name for chat invitations." },
+        "initials": { "type": "string", "description": "1-2 character initials." },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Server timestamp set via FieldValue.serverTimestamp()." }
+      },
+      "required": ["userId", "displayName", "initials", "updatedAt"]
+    },
+    "ChatRoom": {
+      "title": "ChatRoom",
+      "description": "Real-time direct 1-on-1 or group chat conversation.",
+      "type": "object",
+      "properties": {
+        "type": { "type": "string", "enum": ["direct", "group"], "description": "Conversation type." },
+        "name": { "type": "string", "description": "Room title for group chats or empty string for direct messages." },
+        "description": { "type": "string", "description": "Optional short editorial subtitle for group rooms." },
+        "createdBy": { "type": "string", "description": "UID of the user who created the room." },
+        "memberUids": { "type": "array", "description": "Bounded list (max 50) of participant UIDs." },
+        "memberNames": { "type": "object", "description": "Map from participant UID to displayName." },
+        "lastMessageText": { "type": "string", "description": "Preview text of the latest message." },
+        "lastMessageSenderId": { "type": "string", "description": "UID of the sender of the latest message." },
+        "lastMessageSenderName": { "type": "string", "description": "Display name of the sender of the latest message." },
+        "lastMessageAt": { "type": "string", "format": "date-time", "description": "Server timestamp of the latest message." },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Server timestamp set via FieldValue.serverTimestamp()." },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Server timestamp set via FieldValue.serverTimestamp()." }
+      },
+      "required": [
+        "type",
+        "name",
+        "createdBy",
+        "memberUids",
+        "memberNames",
+        "lastMessageText",
+        "lastMessageSenderId",
+        "lastMessageSenderName",
+        "lastMessageAt",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "ChatMessage": {
+      "title": "ChatMessage",
+      "description": "Individual message stored under a chat room with denormalized memberUids for zero-get security rules.",
+      "type": "object",
+      "properties": {
+        "roomId": { "type": "string", "description": "Parent room document ID." },
+        "senderId": { "type": "string", "description": "UID of the authenticated message author." },
+        "senderName": { "type": "string", "description": "Display name of the sender at send time." },
+        "text": { "type": "string", "description": "Message body text (1-2000 characters)." },
+        "messageType": { "type": "string", "enum": ["text", "system"], "description": "Whether user text or system event." },
+        "memberUids": { "type": "array", "description": "Denormalized bounded list of room member UIDs." },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Server timestamp set via FieldValue.serverTimestamp()." }
+      },
+      "required": ["roomId", "senderId", "senderName", "text", "messageType", "memberUids", "createdAt"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/UserProfile" },
+      "description": "Owner-isolated private user profiles and FCM tokens."
+    },
+    "/email_lookup/{emailHash}": {
+      "schema": { "$ref": "#/entities/EmailLookup" },
+      "description": "SHA-256 email hash lookup for initiating 1-on-1 chats without exposing email lists."
+    },
+    "/rooms/{roomId}": {
+      "schema": { "$ref": "#/entities/ChatRoom" },
+      "description": "Direct and group chat rooms scoped to memberUids."
+    },
+    "/rooms/{roomId}/messages/{messageId}": {
+      "schema": { "$ref": "#/entities/ChatMessage" },
+      "description": "Real-time messages inside a room with denormalized memberUids."
+    }
+  }
+}

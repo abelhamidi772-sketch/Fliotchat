@@ -1,0 +1,6 @@
+{
+  "name": "FolioChat",
+  "description": "Aplicación de chat en tiempo real con salas grupales, mensajes directos, autenticación con Google, Firestore y notificaciones.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
